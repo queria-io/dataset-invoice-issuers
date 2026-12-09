@@ -14,10 +14,10 @@
 
 | テーブル | 内容 |
 | --- | --- |
-| `main.issuers` | 1 行が 1 登録番号。法人と人格のない社団等。失効・取消になった事業者も含みます |
+| `invoices.issuers` | 1 行が 1 登録番号。法人と人格のない社団等。失効・取消になった事業者も含みます |
 
-- 法人の登録番号は「T + 法人番号」です。`corporate_number` で法人番号のデータセットと結合できます
-- 人格のない社団等は法人番号を持たないこともあり、登録番号から区別できないので `corporate_number` は NULL です
+- 法人の登録番号は「T + 法人番号」です。`legal_entity_number` で法人番号のデータセットと結合できます
+- 人格のない社団等は法人番号を持たないこともあり、登録番号から区別できないので `legal_entity_number` は NULL です
 - 個人事業者は含みません
 
 ## 使い方
@@ -26,15 +26,15 @@
 
 ```sql
 SELECT registration_number, name, is_registered, registration_date, expire_date
-FROM invoice_issuers.main.issuers
-WHERE corporate_number = '7000012050002';
+FROM invoice_issuers.invoices.issuers
+WHERE legal_entity_number = '7000012050002';
 ```
 
 都道府県別の登録中の法人数:
 
 ```sql
 SELECT prefecture_code, count(*) AS issuers
-FROM invoice_issuers.main.issuers
+FROM invoice_issuers.invoices.issuers
 WHERE entity_type = 'corporation' AND is_registered
 GROUP BY prefecture_code
 ORDER BY prefecture_code;

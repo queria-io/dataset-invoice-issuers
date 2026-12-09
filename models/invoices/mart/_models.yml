@@ -5,7 +5,7 @@ models:
     columns:
       - name: registration_number
         data_tests: [unique, not_null]
-      - name: corporate_number
+      - name: legal_entity_number
         data_tests: [unique]
       - name: entity_type
         data_tests:

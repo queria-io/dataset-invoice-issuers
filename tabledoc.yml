@@ -43,5 +43,5 @@ contributors:
 spatial_coverage: [JP]
 update_frequency: monthly
 schemas:
-  - name: main
+  - name: invoices
     title: 適格請求書発行事業者

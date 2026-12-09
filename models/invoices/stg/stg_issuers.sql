@@ -29,7 +29,7 @@ select
     registration_number,
     is_latest,
     -- 法人の登録番号は T + 法人番号。人格のない社団等は法人番号を持たないこともあり、区別できないので入れない
-    case when is_corporation then substr(registration_number, 2) end as corporate_number,
+    case when is_corporation then substr(registration_number, 2) end as legal_entity_number,
     case when is_corporation then 'corporation' else 'association' end as entity_type,
     country,
     process,
@@ -45,9 +45,9 @@ select
     address,
     prefecture_code,
     city_code,
-    {{ local_government_code('prefecture_code || city_code') }} as lg_code,
+    {{ local_government_code('prefecture_code || city_code') }} as local_government_code,
     domestic_office_address,
-    {{ local_government_code('domestic_office_city_code') }} as domestic_office_lg_code,
+    {{ local_government_code('domestic_office_city_code') }} as domestic_office_local_government_code,
     file_date,
     source_path
 from typed
