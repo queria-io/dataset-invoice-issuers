@@ -1,12 +1,22 @@
 $schema: https://tabledoc.queria.io/schemas/table/v1.json
-title: 適格請求書発行事業者（法人・人格のない社団等）
-description: |-
-  国税庁の適格請求書発行事業者公表サイトの全件データのうち、法人と人格のない社団等です。1 行が 1 登録番号で、登録が失効・取消になった事業者も含みます。
+title:
+  ja: 適格請求書発行事業者（法人・人格のない社団等）
+  en: Qualified invoice issuers (corporations and associations without legal personality)
+description:
+  ja: |-
+    国税庁の適格請求書発行事業者公表サイトの全件データのうち、法人と人格のない社団等です。1 行が 1 登録番号で、登録が失効・取消になった事業者も含みます。
 
-  - 前月末時点のデータで、毎月作り直します（file_date が基準日）
-  - 個人事業者は含みません
-  - 法人の登録番号は「T + 法人番号」です。legal_entity_number で houjin_bangou と結合できます
-  - 登録の状態は is_registered で判定できます。基準日より後の登録日・失効日も入っているので、ほかの日の状態は日付の列から判定してください
+    - 前月末時点のデータで、毎月作り直します（file_date が基準日です）
+    - 個人事業者は含みません
+    - 法人の登録番号は「T + 法人番号」です。legal_entity_number で、法人番号のデータセットの houjin_bangou と結合できます
+    - 基準日の時点で登録中かどうかは、is_registered で判定できます。基準日より後の登録日・失効日も入っているので、ほかの日の状態は日付の列で判定してください
+  en: |-
+    The corporations and associations without legal personality in the full data of the National Tax Agency's Qualified Invoice Issuer Publication Site. Each row is one registration number, including issuers whose registration expired or was canceled.
+
+    - The data is as of the end of the previous month and is rebuilt every month (file_date is the reference date)
+    - Sole proprietors are not included
+    - The registration number of a corporation is "T + corporate number". You can join with houjin_bangou in the corporate number dataset on legal_entity_number
+    - is_registered tells whether an issuer is registered as of the reference date. Registration and expiration dates after the reference date are also included, so determine the status on any other date from the date columns
 primary_key: [registration_number]
 sources: [zenken]
 columns:
