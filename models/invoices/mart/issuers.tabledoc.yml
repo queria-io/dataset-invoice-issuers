@@ -26,7 +26,7 @@ columns:
   - name: legal_entity_number
     title: 法人番号
     description: 13 桁。法人の行だけに入る。人格のない社団等は NULL
-    entity: corporate_number
+    entity: legal_entity
   - name: entity_type
     title: 事業者の種類
     description: corporation（法人）・association（人格のない社団等）
