@@ -31,3 +31,7 @@ models:
         data_tests: [not_null]
       - name: name
         data_tests: [not_null]
+  - name: issuer_locations
+    columns:
+      - name: legal_entity_number
+        data_tests: [unique, not_null]
