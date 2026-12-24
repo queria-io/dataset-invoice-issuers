@@ -1,0 +1,26 @@
+$schema: https://tabledoc.queria.io/schemas/table/v1.json
+title:
+  ja: 法人番号から所在地のコードを引く索引
+  en: Index from corporate number to location code
+description:
+  ja: |-
+    issuers の法人について、法人番号と所在地の全国地方公共団体コードだけを法人番号の順に並べた表です。1 行が 1 法人です。
+
+    - issuers は所在地の順に並んでいます。Parquet を範囲で読むときに、法人番号からここでコードを引き、issuers をそのコードと法人番号で絞ると、読む量を減らせます
+    - SQL で分析するときは、issuers だけで足ります
+  en: |-
+    The corporate number and the local government code of the location of each corporation in issuers, sorted by corporate number. Each row is one corporation.
+
+    - issuers is sorted by location. When you read Parquet by range, look up the code of a corporate number here, then filter issuers by that code and the corporate number to read less data
+    - For analysis in SQL, issuers alone is enough
+primary_key: [legal_entity_number]
+sources: [zenken]
+columns:
+  - name: legal_entity_number
+    title: 法人番号
+    description: 13 桁
+    entity: legal_entity
+  - name: local_government_code
+    title: 全国地方公共団体コード
+    description: 6 桁（検査数字付き）。所在地のコード。国外の法人など、所在地のコードが無い法人は NULL
+    entity: city
