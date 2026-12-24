@@ -24,12 +24,13 @@ models:
       stg:
         +materialized: ephemeral
       # 法人番号か市区町村の行だけを Range で読めるように、行グループを小さくして並べ替えの順に書く。
-      # 設定はスキーマに付く (dbt は __dbt_tmp に書いてから改名するので、テーブルに付けても効かない)
+      # 設定はスキーマに付く (dbt は __dbt_tmp に書いてから改名するので、テーブルに付けても効かない)。
+      # PR のビルドは DuckLake でない手元のファイルに作るので、設定しない
       mart:
         +pre-hook:
-          - sql: "CALL invoice_issuers.set_option('parquet_row_group_size', 20480, schema => 'invoices')"
+          - sql: "{{ \"CALL invoice_issuers.set_option('parquet_row_group_size', 20480, schema => 'invoices')\" if env_var('FDL_WORKING', '') else 'SELECT 1' }}"
             transaction: false
-          - sql: "CALL invoice_issuers.set_option('parquet_compression', 'zstd', schema => 'invoices')"
+          - sql: "{{ \"CALL invoice_issuers.set_option('parquet_compression', 'zstd', schema => 'invoices')\" if env_var('FDL_WORKING', '') else 'SELECT 1' }}"
             transaction: false
           # 並列に書くと、行グループの並びが並べ替えの順から崩れる
           - sql: "SET threads = 1"
