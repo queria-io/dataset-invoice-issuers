@@ -17,10 +17,18 @@ primary_key: [legal_entity_number]
 sources: [zenken]
 columns:
   - name: legal_entity_number
-    title: 法人番号
-    description: 13 桁
+    title:
+      ja: 法人番号
+      en: Corporate number
+    description:
+      ja: 13 桁
+      en: 13 digits
     entity: legal_entity
   - name: local_government_code
-    title: 全国地方公共団体コード
-    description: 6 桁（検査数字付き）。所在地のコード。国外の法人など、所在地のコードが無い法人は NULL
+    title:
+      ja: 全国地方公共団体コード
+      en: Local government code
+    description:
+      ja: 6 桁（検査数字付き）。所在地のコード。国外の法人など、所在地のコードが無い法人は NULL
+      en: 6 digits (with check digit). Code of the location. NULL for corporations without a location code, such as foreign corporations
     entity: city
