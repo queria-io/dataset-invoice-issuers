@@ -23,64 +23,138 @@ primary_key: [registration_number]
 sources: [zenken]
 columns:
   - name: registration_number
-    title: 登録番号
-    description: T + 13 桁
+    title:
+      ja: 登録番号
+      en: Registration number
+    description:
+      ja: T + 13 桁
+      en: T + 13 digits
   - name: legal_entity_number
-    title: 法人番号
-    description: 13 桁。法人の行だけに入る。人格のない社団等と、法人番号を持たない事業者（登録番号の 3〜6 文字目が 8000）は NULL
+    title:
+      ja: 法人番号
+      en: Corporate number
+    description:
+      ja: 13 桁。法人の行だけに入る。人格のない社団等と、法人番号を持たない事業者（登録番号の 3〜6 文字目が 8000）は NULL
+      en: 13 digits. Filled only in corporation rows. NULL for associations without juridical personality and the like, and businesses without a corporate number (3rd to 6th characters of the registration number are 8000)
     entity: legal_entity
   - name: entity_type
-    title: 事業者の種類
-    description: corporation（法人）・association（人格のない社団等）
+    title:
+      ja: 事業者の種類
+      en: Operator type
+    description:
+      ja: corporation（法人）・association（人格のない社団等）
+      en: corporation (corporation), association (association without legal personality, etc.)
     dimension: categorical
   - name: country
-    title: 国内外区分
-    description: 1=国内事業者、2=特定国外事業者、3=特定国外事業者以外の国外事業者
+    title:
+      ja: 国内外区分
+      en: Domestic/overseas category
+    description:
+      ja: 1=国内事業者、2=特定国外事業者、3=特定国外事業者以外の国外事業者
+      en: 1=domestic business, 2=specified foreign business, 3=foreign business other than specified foreign business
     dimension: categorical
   - name: process
-    title: 事業者処理区分
-    description: 最後の処理。01=新規、02=公表内容の変更、03=登録の失効、04=登録の取消
+    title:
+      ja: 事業者処理区分
+      en: Operator processing category
+    description:
+      ja: 最後の処理。01=新規、02=公表内容の変更、03=登録の失効、04=登録の取消
+      en: Last process. 01=new, 02=change to published content, 03=registration lapsed, 04=registration revoked
   - name: registration_date
-    title: 登録年月日
+    title:
+      ja: 登録年月日
+      en: Date of registration
   - name: update_date
-    title: 更新年月日
-    description: 国税庁のシステムで情報を更新した日
+    title:
+      ja: 更新年月日
+      en: Update date
+    description:
+      ja: 国税庁のシステムで情報を更新した日
+      en: Date the information was updated in the National Tax Agency system
   - name: disposal_date
-    title: 取消年月日
+    title:
+      ja: 取消年月日
+      en: Revocation date
   - name: expire_date
-    title: 失効年月日
-    description: 失効の届出があると、失効する前から入る
+    title:
+      ja: 失効年月日
+      en: Lapse date
+    description:
+      ja: 失効の届出があると、失効する前から入る
+      en: Filled from before expiration when a notification of lapse has been filed
   - name: is_registered
-    title: 登録中
-    description: file_date の時点で、登録年月日を過ぎ、取消・失効していなければ true
+    title:
+      ja: 登録中
+      en: Registration in progress
+    description:
+      ja: file_date の時点で、登録年月日を過ぎ、取消・失効していなければ true
+      en: true if, as of file_date, the registration date has passed and it has not been revoked or expired
   - name: name
-    title: 名称
+    title:
+      ja: 名称
+      en: Name
   - name: name_kana
-    title: 名称（カナ）
-    description: 国外事業者だけに入る
+    title:
+      ja: 名称（カナ）
+      en: Name (kana)
+    description:
+      ja: 国外事業者だけに入る
+      en: Filled only for foreign business operators
   - name: address
-    title: 本店又は主たる事務所の所在地
-    description: 人格のない社団等は、公表を申し出た事業者だけに入る。国外事業者は国外の所在地
+    title:
+      ja: 本店又は主たる事務所の所在地
+      en: Location of head office or principal office
+    description:
+      ja: 人格のない社団等は、公表を申し出た事業者だけに入る。国外事業者は国外の所在地
+      en: Associations without legal personality are included only for businesses that requested publication. For foreign businesses, the overseas address
   - name: prefecture_code
-    title: 都道府県コード
-    description: 2 桁（JIS X 0401）
+    title:
+      ja: 都道府県コード
+      en: Prefecture code
+    description:
+      ja: 2 桁（JIS X 0401）
+      en: 2 digits (JIS X 0401)
     entity: prefecture
   - name: city_code
-    title: 市区町村コード
-    description: 3 桁（JIS X 0402 の市区町村の部分）
+    title:
+      ja: 市区町村コード
+      en: Municipality code
+    description:
+      ja: 3 桁（JIS X 0402 の市区町村の部分）
+      en: 3 digits (municipality part of JIS X 0402)
   - name: local_government_code
-    title: 全国地方公共団体コード
-    description: 6 桁（検査数字付き）。所在地のコード
+    title:
+      ja: 全国地方公共団体コード
+      en: Local government code
+    description:
+      ja: 6 桁（検査数字付き）。所在地のコード
+      en: 6 digits (with check digit). Code of the location
     entity: city
   - name: domestic_office_address
-    title: 国内の事務所の所在地
-    description: 特定国外事業者以外の国外事業者が、国内で資産の譲渡等を行う事務所の所在地
+    title:
+      ja: 国内の事務所の所在地
+      en: Location of domestic office
+    description:
+      ja: 特定国外事業者以外の国外事業者が、国内で資産の譲渡等を行う事務所の所在地
+      en: Address of the office in Japan where a foreign business operator other than a specified foreign business operator transfers assets, etc.
   - name: domestic_office_local_government_code
-    title: 国内の事務所の全国地方公共団体コード
-    description: 6 桁（検査数字付き）
+    title:
+      ja: 国内の事務所の全国地方公共団体コード
+      en: Local government code of domestic office
+    description:
+      ja: 6 桁（検査数字付き）
+      en: 6 digits (with check digit)
   - name: file_date
-    title: 基準日
-    description: 全件データのファイル名にある作成年月日（前月末の稼働日）
+    title:
+      ja: 基準日
+      en: Reference date
+    description:
+      ja: 全件データのファイル名にある作成年月日（前月末の稼働日）
+      en: Creation date in the file name of the full data (the last business day of the previous month)
   - name: source_sha256
-    title: 元のファイルの SHA-256
-    description: この行を読んだファイルの SHA-256 です。source_files の sha256 に当たります
+    title:
+      ja: 元のファイルの SHA-256
+      en: SHA-256 of the source file
+    description:
+      ja: この行を読んだファイルの SHA-256 です。source_files の sha256 に当たります
+      en: SHA-256 of the file from which this row was read. Corresponds to sha256 in source_files
