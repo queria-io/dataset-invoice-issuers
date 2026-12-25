@@ -28,8 +28,12 @@ with typed as (
 select
     registration_number,
     is_latest,
-    -- 法人の登録番号は T + 法人番号。人格のない社団等は法人番号を持たないこともあり、区別できないので入れない
-    case when is_corporation then substr(registration_number, 2) end as legal_entity_number,
+    -- 法人の登録番号は T + 法人番号。人格のない社団等は法人番号を持たないこともあり、区別できないので入れない。
+    -- 13 桁の 2〜5 桁目が 8000 の番号は、法人番号を持たない事業者 (地方公共団体の特別会計など) に
+    -- 登録のために付く番号で、法人番号ではないので入れない
+    case
+        when is_corporation and substr(registration_number, 3, 4) <> '8000' then substr(registration_number, 2)
+    end as legal_entity_number,
     case when is_corporation then 'corporation' else 'association' end as entity_type,
     country,
     process,
