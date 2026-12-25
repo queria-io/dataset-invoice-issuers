@@ -9,6 +9,7 @@ description:
     - 前月末時点のデータで、毎月作り直します（file_date が基準日です）
     - 個人事業者は含みません
     - 法人の登録番号は「T + 法人番号」です。legal_entity_number で、法人番号のデータセットの houjin_bangou と結合できます
+    - 地方公共団体の特別会計など、法人番号を持たない事業者の登録番号は「T + 登録のために付く 13 桁」です。この 13 桁は 2〜5 桁目が 8000 で、法人番号ではないので legal_entity_number は NULL です
     - 基準日の時点で登録中かどうかは、is_registered で判定できます。基準日より後の登録日・失効日も入っているので、ほかの日の状態は日付の列で判定してください
   en: |-
     The corporations and associations without legal personality in the full data of the National Tax Agency's Qualified Invoice Issuer Publication Site. Each row is one registration number, including issuers whose registration expired or was canceled.
@@ -16,6 +17,7 @@ description:
     - The data is as of the end of the previous month and is rebuilt every month (file_date is the reference date)
     - Sole proprietors are not included
     - The registration number of a corporation is "T + corporate number". You can join with houjin_bangou in the corporate number dataset on legal_entity_number
+    - An issuer without a corporate number, such as a special account of a local government, has "T + 13 digits assigned for the registration". Digits 2 to 5 of those 13 digits are 8000. They are not a corporate number, so legal_entity_number is NULL
     - is_registered tells whether an issuer is registered as of the reference date. Registration and expiration dates after the reference date are also included, so determine the status on any other date from the date columns
 primary_key: [registration_number]
 sources: [zenken]
@@ -25,7 +27,7 @@ columns:
     description: T + 13 桁
   - name: legal_entity_number
     title: 法人番号
-    description: 13 桁。法人の行だけに入る。人格のない社団等は NULL
+    description: 13 桁。法人の行だけに入る。人格のない社団等と、法人番号を持たない事業者（登録番号の 3〜6 文字目が 8000）は NULL
     entity: legal_entity
   - name: entity_type
     title: 事業者の種類
