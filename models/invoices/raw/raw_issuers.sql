@@ -5,7 +5,12 @@ select *
 from read_csv(
     'data/invoice/*.csv',
     header = false,
+    -- 区切り・引用符・改行をファイルから判定させない。判定は並びの先頭のファイルだけで行われ、
+    -- 改行の違うファイルが混ざると、後のファイルの行がエラーなしで落ちる
+    auto_detect = false,
+    delim = ',',
     quote = '"',
+    escape = '"',
     filename = true,
     columns = {
         'sequence_number': 'VARCHAR',
