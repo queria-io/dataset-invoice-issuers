@@ -44,4 +44,6 @@ spatial_coverage: [JP]
 update_frequency: monthly
 schemas:
   - name: invoices
-    title: 適格請求書発行事業者
+    title:
+      ja: 適格請求書発行事業者
+      en: Qualified invoice issuers
