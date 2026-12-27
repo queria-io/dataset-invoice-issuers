@@ -144,6 +144,7 @@ columns:
     description:
       ja: 6 桁（検査数字付き）
       en: 6 digits (with check digit)
+    entity: jp.city
   - name: file_date
     title:
       ja: 基準日
