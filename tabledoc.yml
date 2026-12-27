@@ -14,14 +14,24 @@ description:
     Source: Compiled from the National Tax Agency Qualified Invoice Issuer Publication Site (National Tax Agency) (https://www.invoice-kohyo.nta.go.jp/download/zenken)
 image: cover.png
 topics:
-  - インボイス
-  - インボイス制度
-  - 適格請求書
-  - 適格請求書発行事業者
-  - 登録番号
-  - 法人番号
-  - 消費税
-  - 国税庁
+  ja:
+    - インボイス
+    - インボイス制度
+    - 適格請求書
+    - 適格請求書発行事業者
+    - 登録番号
+    - 法人番号
+    - 消費税
+    - 国税庁
+  en:
+    - invoice
+    - invoice system
+    - qualified invoices
+    - qualified invoice issuers
+    - registration numbers
+    - corporate number
+    - consumption tax
+    - National Tax Agency
 language: ja
 licenses:
   - JP-PDL-1.0
