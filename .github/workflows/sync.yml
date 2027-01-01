@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # 全件データは毎月 2 稼働日目の 6 時までに出る。毎月 5 日 04:00 JST に取る
-    - cron: "0 19 4 * *"
+    # 差分の公開は翌稼働日 06:00 JST 以降。平日 07:15 JST に全件と差分を取り直す
+    - cron: "15 22 * * 0-4"
   workflow_dispatch:
 
 concurrency:

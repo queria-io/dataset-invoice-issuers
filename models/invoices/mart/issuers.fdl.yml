@@ -4,10 +4,10 @@ title:
   ja: 適格請求書発行事業者（法人・人格のない社団等）
   en: Qualified invoice issuers (corporations and associations without legal personality)
 description:
-  ja: '国税庁の適格請求書発行事業者公表サイトの全件データのうち、法人と人格のない社団等です。1 行が 1 登録番号で、登録が失効・取消になった事業者も含みます。
+  ja: '国税庁の適格請求書発行事業者公表サイトの全件・差分データのうち、法人と人格のない社団等です。1 行が 1 登録番号で、登録が失効・取消になった事業者も含みます。
 
 
-    - 前月末時点のデータで、毎月作り直します（file_date が基準日です）
+    - 月次全件に日次差分を反映し、全行を同じ基準日（file_date）で判定します
 
     - 個人事業者は含みません
 
@@ -17,14 +17,13 @@ description:
     で、法人番号ではないので legal_entity_number は NULL です
 
     - 基準日の時点で登録中かどうかは、is_registered で判定できます。基準日より後の登録日・失効日も入っているので、ほかの日の状態は日付の列で判定してください'
-  en: 'The corporations and associations without legal personality in the full data
+  en: 'The corporations and associations without legal personality in the monthly files and daily changes
     of the National Tax Agency''s Qualified Invoice Issuer Publication Site. Each
     row is one registration number, including issuers whose registration expired or
     was canceled.
 
 
-    - The data is as of the end of the previous month and is rebuilt every month (file_date
-    is the reference date)
+    - Daily changes are applied to the monthly data. All rows share one reference date (file_date).
 
     - Sole proprietors are not included
 
@@ -42,6 +41,7 @@ primary_key:
 - registration_number
 sources:
 - zenken
+- sabun
 columns:
 - name: registration_number
   title:
@@ -65,9 +65,9 @@ columns:
     ja: 事業者の種類
     en: Operator type
   description:
-    ja: corporation（法人）・association（人格のない社団等）
+    ja: corporation（法人）・association（人格のない社団等）・unclassified（差分だけでは両者を区別できない事業者。法人番号は NULL）
     en: corporation (corporation), association (association without legal personality,
-      etc.)
+      etc.), unclassified (not yet distinguished, with no corporate number assigned)
   dimension: categorical
 - name: country
   title:
@@ -179,9 +179,8 @@ columns:
     ja: 基準日
     en: Reference date
   description:
-    ja: 全件データのファイル名にある作成年月日（前月末の稼働日）
-    en: Creation date in the file name of the full data (the last business day of
-      the previous month)
+    ja: 最後に反映した差分の作成日。差分が無ければ全件データの基準日
+    en: Date of the last change file applied, or the monthly reference date if there are no changes
 - name: source_sha256
   title:
     ja: 元のファイルの SHA-256

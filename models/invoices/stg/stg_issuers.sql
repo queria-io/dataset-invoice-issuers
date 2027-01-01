@@ -1,12 +1,15 @@
-{# 全件データの行を型付けする。最新履歴が 0 の行は、登録番号と日付のほかが空 #}
+{# 月次全件に、その後の登録番号ごとの最終差分を反映する。
+   削除 (99) は全件から除外するためにだけ使う。 #}
 
-with typed as (
+with changed as (
+    select registration_number as replaced_number
+    from {{ ref('raw_issuers') }}
+    where contains(parse_filename(filename), '_diff_')
+), typed as (
     select
         registration_number,
-        latest = '1' as is_latest,
-        -- ファイル名の先頭が h なら法人、j なら人格のない社団等
-        starts_with(parse_filename(filename), 'h_') as is_corporation,
-        cast(strptime(regexp_extract(parse_filename(filename), '_all_(\d{8})', 1), '%Y%m%d') as date) as file_date,
+        left(parse_filename(filename), 1) as file_kind,
+        (select file_date from {{ ref('raw_reference_date') }}) as file_date,
         process,
         country,
         cast(nullif(registration_date, '') as date) as registration_date,
@@ -23,18 +26,20 @@ with typed as (
         nullif(address_inside_prefecture_code, '') || nullif(address_inside_city_code, '') as domestic_office_city_code,
         filename as source_path
     from {{ ref('raw_issuers') }}
+    left join changed on registration_number = replaced_number
+    where latest = '1' and process <> '99'
+      and (replaced_number is null or contains(parse_filename(filename), '_diff_'))
 )
 
 select
     registration_number,
-    is_latest,
     -- 法人の登録番号は T + 法人番号。人格のない社団等は法人番号を持たないこともあり、区別できないので入れない。
     -- 13 桁の 2〜5 桁目が 8000 の番号は、法人番号を持たない事業者 (地方公共団体の特別会計など) に
     -- 登録のために付く番号で、法人番号ではないので入れない
     case
-        when is_corporation and substr(registration_number, 3, 4) <> '8000' then substr(registration_number, 2)
+        when file_kind = 'h' and substr(registration_number, 3, 4) <> '8000' then substr(registration_number, 2)
     end as legal_entity_number,
-    case when is_corporation then 'corporation' else 'association' end as entity_type,
+    case file_kind when 'h' then 'corporation' when 'j' then 'association' else 'unclassified' end as entity_type,
     country,
     process,
     registration_date,

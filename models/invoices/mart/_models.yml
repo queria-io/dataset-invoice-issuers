@@ -12,7 +12,11 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [corporation, association]
+                values: [corporation, association, unclassified]
+      - name: file_date
+        data_tests: [not_null]
+      - name: source_sha256
+        data_tests: [not_null]
       - name: country
         data_tests:
           - not_null

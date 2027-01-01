@@ -1,4 +1,4 @@
-"""国税庁の適格請求書発行事業者公表サイトから全件データ (CSV) を取り出す。
+"""国税庁の適格請求書発行事業者公表サイトから全件データと差分 (CSV) を取り出す。
 
 法人 (5 分割) と人格のない社団等の zip を取り、中の CSV を data/invoice/ に置く。
 個人の全件データは取らない。
@@ -8,6 +8,8 @@ CSV のリンクを読み取る。
 
 出力:
 - data/invoice/{h,j}_all_<作成年月日>[_<一連番号>].csv
+- data/invoice/{h,j,u}_diff_<作成年月日>[_<一連番号>].csv（登録番号ごとに最後の差分）
+- data/invoice/as_of.txt（反映した基準日）
 - data/invoice/source_file.parquet（取得した zip の記録。zip 本体は残さない）
 
 データソース: 国税庁 適格請求書発行事業者公表サイト
@@ -19,8 +21,10 @@ import re
 import shutil
 import tempfile
 import zipfile
+from datetime import date
 from pathlib import Path
 
+from pipelines.daily import download_daily
 from pipelines.source_file import write_source_files
 from shared.fetch import fetch, fetch_file
 
@@ -50,7 +54,8 @@ def extract_csv(path: Path, directory: Path) -> list[str]:
     with zipfile.ZipFile(path) as archive:
         names = [name for name in archive.namelist() if FILE_NAME.fullmatch(name)]
         for name in names:
-            (directory / name).write_bytes(archive.read(name))
+            with (directory / name).open("xb") as out, archive.open(name) as src:
+                shutil.copyfileobj(src, out)
     return names
 
 
@@ -64,14 +69,16 @@ def download_invoice() -> None:
     partial = OUTPUT.with_name(OUTPUT.name + ".part")
     shutil.rmtree(partial, ignore_errors=True)
     partial.mkdir(parents=True)
+
     def one(number: str, kind: str, tmp: Path) -> dict:
         url = f"{SITE}/download/zenken/dlfile?dlFilKanriNo={number}&jinkakukbn={kind}&type={CSV_TYPE}"
         archive = tmp / f"{number}_{kind}.zip"
         source = fetch_file(url, archive, user_agent=USER_AGENT, timeout=300)
         names = extract_csv(archive, partial)
         archive.unlink()
-        if not names:
-            raise SystemExit(f"zip に CSV が無い: {url}")
+        expected_prefix = "h_" if kind == "2" else "j_"
+        if not names or not all(name.startswith(expected_prefix) for name in names):
+            raise ValueError("全件CSVのファイル名と区分が一致しません")
         logger.info("  %s: %s", KINDS[kind], ", ".join(names))
         return {**source, "page_url": f"{SITE}/download/zenken", "paths": [str(OUTPUT / n) for n in names]}
 
@@ -81,6 +88,16 @@ def download_invoice() -> None:
     dates = {path.name.split("_")[2][:8] for path in partial.glob("*.csv")}
     if len(dates) != 1:
         raise SystemExit(f"作成年月日の違うファイルが混ざっている: {sorted(dates)}")
+    base = date.fromisoformat(dates.pop())
+    expected = {f"h_all_{base:%Y%m%d}_{i:03}.csv" for i in range(1, 6)}
+    if {p.name for p in partial.glob("h_all_*.csv")} != expected:
+        raise ValueError("法人全件の5分割がそろっていません")
+    associations = list(partial.glob("j_all_*.csv"))
+    prefix = f"j_all_{base:%Y%m%d}"
+    expected_organizations = {f"{prefix}_{i:03}.csv" for i in range(1, len(associations) + 1)}
+    if {p.name for p in associations} not in ({prefix + ".csv"}, expected_organizations):
+        raise ValueError("社団等の分割がそろっていません")
+    sources.extend(download_daily(partial, OUTPUT, base, USER_AGENT))
     write_source_files(sources, partial / "source_file.parquet")
     shutil.rmtree(OUTPUT, ignore_errors=True)
     partial.rename(OUTPUT)

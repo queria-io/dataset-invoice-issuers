@@ -23,6 +23,7 @@ primary_key:
 - legal_entity_number
 sources:
 - zenken
+- sabun
 columns:
 - name: legal_entity_number
   title:
