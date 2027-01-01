@@ -215,12 +215,14 @@ dependencies = [
     { name = "dbt-core" },
     { name = "dbt-duckdb" },
     { name = "fdl-cli" },
-    { name = "jpholiday" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "duckdb" },
+]
+sync = [
+    { name = "jpholiday" },
 ]
 
 [package.metadata]
@@ -228,11 +230,11 @@ requires-dist = [
     { name = "dbt-core", specifier = ">=1.11.2" },
     { name = "dbt-duckdb", specifier = ">=1.10.0" },
     { name = "fdl-cli", specifier = ">=0.19.0" },
-    { name = "jpholiday", specifier = ">=1.0,<2" },
 ]
 
 [package.metadata.requires-dev]
 dev = [{ name = "duckdb", specifier = ">=1.4" }]
+sync = [{ name = "jpholiday", specifier = ">=1.0,<2" }]
 
 [[package]]
 name = "dbt-adapters"

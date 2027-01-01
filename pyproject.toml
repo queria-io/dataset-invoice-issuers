@@ -6,8 +6,12 @@ dependencies = [
     "fdl-cli>=0.19.0",
     "dbt-core>=1.11.2",
     "dbt-duckdb>=1.10.0",
-    "jpholiday>=1.0,<2",
 ]
 
 [dependency-groups]
 dev = ["duckdb>=1.4"]
+# 国税庁の差分公開日を検査する。uv run と uv sync で標準で入れる。
+sync = ["jpholiday>=1.0,<2"]
+
+[tool.uv]
+default-groups = ["dev", "sync"]
