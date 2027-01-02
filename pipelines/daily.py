@@ -23,7 +23,7 @@ def business_day(day: date) -> bool:
     return day.weekday() < 5 and not jpholiday.is_holiday(day) and "0103" < day.strftime("%m%d") < "1229"
 
 
-def list_daily(page: str, base: date, now: datetime) -> dict[date, list[str]]:
+def list_daily(page: str, base: date, now: datetime, *, through: date | None = None) -> dict[date, list[str]]:
     """全件データの基準日の翌日から、翌稼働日の公開時刻を迎えた日までを確認する。"""
     files = {}
     for row in re.findall(r"<tr\b.*?</tr>", page, re.DOTALL):
@@ -48,13 +48,17 @@ def list_daily(page: str, base: date, now: datetime) -> dict[date, list[str]]:
     end = max(published - timedelta(days=1), max(files))
     if max(files) > today.date() or base > today.date():
         raise ValueError("公表日の範囲が不正です")
+    if through is not None:
+        if not base < through <= end:
+            raise ValueError("照合日が差分の公開範囲外です")
+        end = through
     day = base + timedelta(days=1)
     while day <= end:
         if business_day(day) and day not in files:
             # 提供対象なしとリンクの欠落は区別できない。次の全件で再開する。
             raise ValueError(f"差分データがない稼働日: {day}")
         day += timedelta(days=1)
-    return {day: files[day] for day in sorted(files) if day > base}
+    return {day: files[day] for day in sorted(files) if base < day <= end}
 
 
 def monthly_types(directory: Path) -> dict[str, str]:
@@ -114,10 +118,16 @@ def changes(payload: bytes, expected: str, known: dict[str, str]):
 
 
 def download_daily(
-    directory: Path, output: Path, base: date, user_agent: str, *, now: datetime | None = None
+    directory: Path,
+    output: Path,
+    base: date,
+    user_agent: str,
+    *,
+    now: datetime | None = None,
+    through: date | None = None,
 ) -> list[dict]:
     page = fetch(PAGE, user_agent=user_agent).decode("utf-8")
-    files = list_daily(page, base, now or datetime.now(JST))
+    files = list_daily(page, base, now or datetime.now(JST), through=through)
     known = monthly_types(directory)
     current = {}
     sources = []
@@ -157,5 +167,5 @@ def download_daily(
     for path, rows in grouped.items():
         with (directory / path).open("w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows(rows)
-    (directory / "as_of.txt").write_text(max(files, default=base).isoformat(), encoding="ascii")
+    (directory / "as_of.txt").write_text((through or max(files, default=base)).isoformat(), encoding="ascii")
     return sources
