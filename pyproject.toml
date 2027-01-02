@@ -10,3 +10,8 @@ dependencies = [
 
 [dependency-groups]
 dev = ["duckdb>=1.4"]
+# 国税庁の差分公開日を検査する。uv run と uv sync で標準で入れる。
+sync = ["jpholiday>=1.0,<2"]
+
+[tool.uv]
+default-groups = ["dev", "sync"]

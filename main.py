@@ -1,6 +1,6 @@
 """適格請求書発行事業者（インボイス登録事業者）データパイプライン。
 
-1. invoice: 公表サイトから法人と人格のない社団等の全件データを取り出す
+1. invoice: 公表サイトから法人と人格のない社団等の全件データと差分を取り出す
 2. dbt: dbt ビルド
 """
 
@@ -23,7 +23,7 @@ def dbt_build():
 
 
 def main():
-    logger.info("1/2: invoice (全件データ)")
+    logger.info("1/2: invoice (全件データと日次差分)")
     download_invoice()
 
     logger.info("2/2: dbt build")
